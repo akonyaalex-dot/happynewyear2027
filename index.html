@@ -235,8 +235,10 @@ async function apiFetch(path, opts = {}, timeoutMs = 5000) {
 
 async function post(path, body) {
   try {
-    await apiFetch(path, { method: 'POST', body: JSON.stringify(body || {}) });
-  } catch (e) { /* ignore */ }
+    return await apiFetch(path, { method: 'POST', body: JSON.stringify(body || {}) });
+  } catch (e) {
+    return null;
+  }
 }
 
 async function del(path) {
@@ -413,12 +415,12 @@ function spin(pick) {
 
 /* ---------------- state ---------------- */
 
-function applyState(s) {
+function applyState(s, animate = true) {
   students = Array.isArray(s.students) ? s.students : [];
   const newPick = s.pick || null;
   const isNew = newPick && (!currentPick || newPick.pickedAt !== currentPick.pickedAt);
   currentPick = newPick;
-  if (isNew && !spinning) {
+  if (isNew && !spinning && animate) {
     render();
     spin(currentPick);
   } else {
@@ -517,9 +519,13 @@ $('regForm').addEventListener('submit', async (e) => {
   $('nameInput').focus();
 });
 
-$('pickBtn').addEventListener('click', () => {
-  if (mode === 'local') localPick();
-  else post('/api/pick');
+$('pickBtn').addEventListener('click', async () => {
+  if (mode === 'local') { localPick(); return; }
+  const r = await post('/api/pick');
+  if (r && r.status === 403) {
+    logout();
+    alert('Админ сессиясы ажыратылды (сервер қайта іске қосылған болуы мүмкін). Қайта кіріңіз.');
+  }
 });
 
 $('resetPick').addEventListener('click', () => {
@@ -609,7 +615,7 @@ function tickConfetti() {
     const r = await apiFetch('/api/state');
     if (r.ok) {
       mode = 'server';
-      applyState(await r.json());
+      applyState(await r.json(), false);   // no roulette on page load
       connect();
       if (adminToken) checkAdmin();
       else setAdmin(false);
