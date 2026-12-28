@@ -72,14 +72,42 @@
     animation:fadeIn .3s;
   }
   main{
-    display:grid; grid-template-columns:minmax(300px,430px) 1fr;
+    display:grid; grid-template-columns:minmax(290px,380px) minmax(0,1fr) minmax(280px,340px);
     gap:20px; padding:0 28px 48px; align-items:start;
+  }
+  @media(max-width:1200px){
+    main{grid-template-columns:minmax(300px,430px) minmax(0,1fr)}
+    .presence-panel{grid-column:1/-1; position:static; height:auto; max-height:560px}
   }
   @media(max-width:880px){
     main{grid-template-columns:1fr; padding:0 16px 40px}
     header{padding:16px}
     .winners-wrap{padding:0 16px 16px}
+    .presence-panel{max-height:480px}
   }
+  /* right tall window: online + registered students */
+  .presence-panel{
+    position:sticky; top:16px; align-self:start;
+    height:calc(100vh - 170px); min-height:430px; max-height:calc(100vh - 32px);
+    display:flex; flex-direction:column;
+  }
+  .presence-sub{margin:20px 0 10px; font-size:1rem; color:#ffe680}
+  .presence-list{
+    display:flex; flex-direction:column; gap:6px;
+    overflow-y:auto; padding-right:4px; min-height:44px;
+  }
+  .presence-list::-webkit-scrollbar{width:8px}
+  .presence-list::-webkit-scrollbar-thumb{background:rgba(255,215,0,.35); border-radius:8px}
+  .presence-list::-webkit-scrollbar-track{background:rgba(255,255,255,.05); border-radius:8px}
+  #onlineList{flex:none; max-height:38%}
+  #registeredList{flex:1; min-height:80px}
+  .prow{
+    display:flex; align-items:center; gap:8px;
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.10);
+    padding:8px 10px; border-radius:10px; animation:fadeIn .25s;
+  }
+  .prow.winner{border-color:rgba(255,215,0,.6); color:#ffd700}
+  .prow .pname{flex:1; min-width:0; word-break:break-word}
   .side{display:flex; flex-direction:column; gap:20px}
   .card{
     background:var(--card); border:1px solid var(--border);
@@ -226,7 +254,7 @@
     <div class="card hidden" id="cabinetCard">
       <h2>👤 Жеке кабинет</h2>
       <p class="cabinet-name">Сәлеметсіз бе, <b id="cabinetName"></b>!</p>
-      <p class="hint">Сіз жүйеге кіріп отырсыз — админ рандомайзерді бастағанда сіз қатысасыз. Төменде барлық тіркелген студенттер тізімі көрсетіледі.</p>
+      <p class="hint">Сіз жүйеге кіріп отырсыз — админ рандомайзерді бастағанда сіз қатысасыз. Оң жақтағы терезеде барлық тіркелген студенттер мен қазір кіргендер тізімі көрсетіледі.</p>
       <p id="cabinetMsg" class="msg success hidden"></p>
       <button id="studentLogoutBtn" class="link">🚪 Кабинеттен шығу</button>
     </div>
@@ -236,18 +264,12 @@
       <h2>🔐 Админ панель</h2>
       <p class="hint" id="adminDrawStatus" style="margin-top:0">Қалған таңдау: 10</p>
       <button id="pickBtn" class="admin-only" disabled>🎲 Кездейсоқ таңдау</button>
-      <p class="hint">Рандомайзер тек <b>кіріп отырған</b> және <b>бұрын таңдалмаған</b> студенттер арасынан бір студентті таңдайды. Барлығы — 10 таңдау.</p>
+      <p class="hint">Рандомайзер тек <b>кіріп отырған</b> және <b>бұрын таңдалмаған</b> студенттер арасынан бір студентті таңдайды. Барлығы — 10 таңдау. Оң жақтағы ұзын терезеде кіргендер мен тіркелгендер толық көрінеді.</p>
       <p id="adminMsg" class="msg error hidden"></p>
       <button id="clearAll" class="link danger">🗑 Барлық деректерді тазалау</button>
       <p class="hint">Тазалау: студенттер тізімі, таңдалғандар және 10 таңдау санауышы басынан басталады.</p>
     </div>
 
-    <!-- Қатысушылар -->
-    <div class="card">
-      <h2>Қатысушылар <span id="count" class="badge">0</span></h2>
-      <div id="studentList" class="chips"></div>
-      <p class="hint" id="listHint">Толық тізімді көру үшін аты-жөніңізді енгізіп, жеке кабинетіңізге кіріңіз.</p>
-    </div>
   </section>
 
   <section class="card stage-card">
@@ -262,6 +284,15 @@
     </div>
     <p class="hint" id="stageHint">Рандомайзер батырмасын тек админ баса алады. Нәтиже осында, ортада алтын әріптермен шығады.</p>
   </section>
+
+  <!-- Оң жақтағы ұзын терезе: кіріп отырғандар + тіркелгендер (тек админ мен кабинеттегі студенттерге) -->
+  <aside class="card presence-panel hidden" id="presencePanel">
+    <h2>🟢 Кіріп отырғандар <span id="onlineBadge" class="badge">0</span></h2>
+    <div id="onlineList" class="presence-list"></div>
+    <h2 class="presence-sub">👥 Тіркелген студенттер <span id="registeredCount" class="badge">0</span></h2>
+    <div id="registeredList" class="presence-list"></div>
+    <p class="hint" id="presenceHint">🟢 — қазір кіріп отырған студент.</p>
+  </aside>
 </main>
 
 <div id="modal" class="modal-overlay hidden">
@@ -513,7 +544,6 @@ function renderCabinet() {
 }
 
 function updateStats() {
-  $('count').textContent = totalCount;
   $('statCount').textContent = totalCount;
   const online = mode === 'server' ? onlineCountVal : (currentStudent ? 1 : 0);
   $('statOnline').textContent = online;
@@ -521,58 +551,71 @@ function updateStats() {
   $('statRemaining').textContent = remainingDraws();
 }
 
+function presenceRow(s, withDelete, wIds) {
+  const isWinner = wIds.has(s.id);
+  const isYou = currentStudent && s.id === currentStudent.id;
+  const isOnline = mode === 'local' ? !!isYou : !!s.online;
+  const row = document.createElement('div');
+  row.className = 'prow' + (isWinner ? ' winner' : '');
+
+  const dot = document.createElement('span');
+  dot.className = 'sdot ' + (isOnline ? 'on' : 'off');
+  dot.title = isOnline ? 'Кіріп отыр' : 'Кірмеген';
+  row.appendChild(dot);
+
+  const name = document.createElement('span');
+  name.className = 'pname';
+  name.textContent = s.name + (isYou ? ' (сіз)' : '') + (isWinner ? ' 🏆' : '');
+  row.appendChild(name);
+
+  if (withDelete && isAdminUser) {
+    const x = document.createElement('button');
+    x.className = 'del';
+    x.textContent = '✕';
+    x.title = 'Өшіру';
+    x.setAttribute('aria-label', s.name + ' — өшіру');
+    x.addEventListener('click', () => removeStudent(s.id));
+    row.appendChild(x);
+  }
+  return row;
+}
+
 function render() {
   updateStats();
-  const showList = isAdminUser || !!currentStudent;
-  const list = $('studentList');
-  list.innerHTML = '';
+  const showPanel = isAdminUser || !!currentStudent;
+  $('presencePanel').classList.toggle('hidden', !showPanel);
   const wIds = winnerIdSet();
+  const onlineNow = students.filter((s) =>
+    mode === 'local' ? (currentStudent && s.id === currentStudent.id) : !!s.online
+  );
+  $('onlineBadge').textContent = onlineNow.length;
 
-  if (!showList) {
+  const ol = $('onlineList');
+  ol.innerHTML = '';
+  if (!onlineNow.length) {
     const p = document.createElement('p');
     p.className = 'empty';
-    p.textContent = totalCount
-      ? 'Толық тізім жеке кабинет ашылғаннан кейін көрінеді.'
-      : 'Әзірге тіркелген студент жоқ.';
-    list.appendChild(p);
-  } else if (!students.length) {
+    p.textContent = 'Қазір ешкім кірмеген.';
+    ol.appendChild(p);
+  } else {
+    for (const s of onlineNow) ol.appendChild(presenceRow(s, false, wIds));
+  }
+
+  $('registeredCount').textContent = totalCount;
+  const rl = $('registeredList');
+  rl.innerHTML = '';
+  if (!students.length) {
     const p = document.createElement('p');
     p.className = 'empty';
     p.textContent = 'Әзірге тіркелген студент жоқ.';
-    list.appendChild(p);
+    rl.appendChild(p);
   } else {
-    for (const s of students) {
-      const isWinner = wIds.has(s.id);
-      const isYou = currentStudent && s.id === currentStudent.id;
-      const isOnline = mode === 'local' ? !!isYou : !!s.online;
-      const chip = document.createElement('div');
-      chip.className = 'chip' + (isWinner ? ' winner' : '');
-
-      const dot = document.createElement('span');
-      dot.className = 'sdot ' + (isOnline ? 'on' : 'off');
-      dot.title = isOnline ? 'Кіріп отыр' : 'Кірмеген';
-      chip.appendChild(dot);
-
-      const name = document.createElement('span');
-      name.textContent = s.name + (isYou ? ' (сіз)' : '') + (isWinner ? ' 🏆' : '');
-      chip.appendChild(name);
-
-      if (isAdminUser) {
-        const x = document.createElement('button');
-        x.className = 'del';
-        x.textContent = '✕';
-        x.title = 'Өшіру';
-        x.setAttribute('aria-label', s.name + ' — өшіру');
-        x.addEventListener('click', () => removeStudent(s.id));
-        chip.appendChild(x);
-      }
-      list.appendChild(chip);
-    }
+    for (const s of students) rl.appendChild(presenceRow(s, true, wIds));
   }
 
-  $('listHint').textContent = showList
-    ? '🟢 — кіріп отырған студент. Тізім барлық тіркелген студенттердің жеке кабинетінде көрінеді.'
-    : 'Толық тізімді көру үшін аты-жөніңізді енгізіп, жеке кабинетіңізге кіріңіз.';
+  $('presenceHint').textContent = mode === 'local'
+    ? 'Локалды режим: бұл тізім тек осы құрылғыдағы деректерден.'
+    : '🟢 — қазір кіріп отырған студент. Рандомайзер тек осы тізімнен (бұрын таңдалмағандардан) таңдайды.';
   updatePickBtn();
 }
 
