@@ -12,6 +12,7 @@
     --muted:#9aa3c7;
   }
   *{box-sizing:border-box}
+  html{background:#0b1026}
   body{
     margin:0; min-height:100vh; color:#eef1ff;
     font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;
@@ -38,7 +39,7 @@
     padding:8px 14px; border-radius:999px; font-size:.95rem;
   }
   .dot{
-    width:10px; height:10px; border-radius:50%;
+    width:10px; height:10px; border-radius:50%; flex:none;
     background:#2ecc71; box-shadow:0 0 8px #2ecc71;
     animation:pulse 1.6s infinite;
   }
@@ -49,11 +50,36 @@
     font-size:.9rem; font-weight:600;
   }
   .admin-btn:hover{background:rgba(255,215,0,.15)}
+  /* winners window (top) */
+  .winners-wrap{padding:0 28px 20px}
+  .winners-card{
+    background:linear-gradient(135deg, rgba(255,215,0,.10), rgba(255,215,0,.03));
+    border:1px solid rgba(255,215,0,.45);
+    border-radius:16px; padding:18px 20px;
+    box-shadow:0 0 24px rgba(255,180,0,.12) inset;
+  }
+  .winners-card h2{margin:0 0 12px; font-size:1.15rem; color:#ffe680}
+  .winners{
+    list-style:none; margin:0; padding:0;
+    display:flex; flex-wrap:wrap; gap:8px;
+  }
+  .winner-item{
+    color:#ffd700; font-weight:700; font-size:1.02rem;
+    text-shadow:0 0 12px rgba(255,215,0,.45);
+    background:rgba(255,215,0,.08);
+    border:1px solid rgba(255,215,0,.35);
+    padding:7px 14px; border-radius:999px;
+    animation:fadeIn .3s;
+  }
   main{
     display:grid; grid-template-columns:minmax(300px,430px) 1fr;
     gap:20px; padding:0 28px 48px; align-items:start;
   }
-  @media(max-width:880px){ main{grid-template-columns:1fr} }
+  @media(max-width:880px){
+    main{grid-template-columns:1fr; padding:0 16px 40px}
+    header{padding:16px}
+    .winners-wrap{padding:0 16px 16px}
+  }
   .side{display:flex; flex-direction:column; gap:20px}
   .card{
     background:var(--card); border:1px solid var(--border);
@@ -76,18 +102,27 @@
   button:active{transform:scale(.97)}
   #regForm button{background:linear-gradient(135deg,#ffd700,#b8860b); color:#241a00; white-space:nowrap}
   .hint{margin:12px 2px 0; font-size:.85rem; color:var(--muted)}
+  .msg{font-size:.9rem; margin:10px 2px 0}
+  .msg.error{color:#ff8a80}
+  .msg.success{color:#7be495}
   .badge{
     background:rgba(255,215,0,.15); color:#ffe680;
     border-radius:999px; padding:2px 10px; font-size:.85rem;
   }
+  .cabinet-name{margin:0 0 6px; font-size:1.05rem}
+  .cabinet-name b{color:#ffe680}
   .chips{display:flex; flex-wrap:wrap; gap:8px; min-height:44px}
   .chip{
-    display:flex; align-items:center; gap:6px;
+    display:flex; align-items:center; gap:7px;
     background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12);
-    padding:7px 8px 7px 14px; border-radius:999px;
+    padding:7px 8px 7px 12px; border-radius:999px;
     animation:fadeIn .25s;
   }
+  .chip.winner{border-color:rgba(255,215,0,.6); color:#ffd700}
   @keyframes fadeIn{from{opacity:0; transform:translateY(4px)}to{opacity:1}}
+  .sdot{width:9px; height:9px; border-radius:50%; flex:none}
+  .sdot.on{background:#2ecc71; box-shadow:0 0 7px #2ecc71}
+  .sdot.off{background:#666f8f}
   .del{
     background:transparent; color:#ff8a80; font-size:.85rem;
     padding:2px 7px; border-radius:50%;
@@ -118,15 +153,23 @@
   }
   @keyframes shine{to{background-position:200% center}}
   @keyframes pop{0%{transform:scale(.5); opacity:0}100%{transform:scale(1); opacity:1}}
+  .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; width:100%; max-width:560px}
+  .stat{
+    background:rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.10);
+    border-radius:12px; padding:10px 8px;
+  }
+  .stat b{display:block; font-size:1.35rem; color:#ffe680}
+  .stat span{font-size:.78rem; color:var(--muted)}
+  /* admin panel */
+  #adminPanel{border-color:rgba(255,215,0,.55); background:rgba(255,215,0,.05)}
   #pickBtn{
     background:linear-gradient(135deg,#ffd700,#ffaa00); color:#241a00;
-    font-size:1.15rem; padding:14px 36px;
+    font-size:1.15rem; padding:14px 36px; width:100%;
     box-shadow:0 6px 24px rgba(255,180,0,.35);
   }
   #pickBtn:disabled{opacity:.4; cursor:not-allowed; box-shadow:none}
-  /* guest / admin visibility */
+  /* guest / admin visibility: кнопка мен панель тек админге */
   body:not(.is-admin) .admin-only{display:none !important}
-  body.is-admin .guest-only{display:none !important}
   /* modal */
   .modal-overlay{
     position:fixed; inset:0; background:rgba(0,0,0,.65);
@@ -150,28 +193,60 @@
 <header>
   <h1>🎉 Жаңа жыл 2027 — Студенттер рандомайзеры</h1>
   <div class="header-right">
-    <div class="online" id="onlineWrap"><span class="dot"></span> Онлайн: <b id="onlineCount">–</b> адам</div>
+    <div class="online" id="onlineWrap"><span class="dot"></span> Кіріп отырғандар: <b id="onlineCount">–</b></div>
     <button id="adminBtn" class="admin-btn">🔒 Админ</button>
-    <button id="logoutBtn" class="admin-btn hidden">🚪 Шығу</button>
+    <button id="adminLogoutBtn" class="admin-btn hidden">🚪 Админнен шығу</button>
   </div>
 </header>
 
+<!-- Таңдалған студенттер — жоғарыдағы алтын терезе -->
+<section class="winners-wrap">
+  <div class="winners-card">
+    <h2>🏆 Таңдалған студенттер <span id="winnersCount" class="badge">0/10</span></h2>
+    <ol id="winnersList" class="winners"></ol>
+    <p id="winnersEmpty" class="empty">Әзірге таңдалған студент жоқ.</p>
+    <p class="hint" id="remainingText">Қалған таңдау саны: 10</p>
+  </div>
+</section>
+
 <main>
   <section class="side">
-    <div class="card">
-      <h2>Тіркелу</h2>
+    <!-- Тіркелу / кіру -->
+    <div class="card" id="registerCard">
+      <h2>Тіркелу / Жеке кабинетке кіру</h2>
       <form id="regForm">
-        <input id="nameInput" placeholder="Аты-жөні (мәс., Айбек Смағұлов)" maxlength="80" autocomplete="off">
-        <button type="submit">Тіркелу</button>
+        <input id="nameInput" placeholder="Аты-жөні (мәс., Айбек Смағұлов)" maxlength="100" autocomplete="off">
+        <button type="submit">Кіру</button>
       </form>
-      <p class="hint" id="regHint">Тіркелген студенттер тізімі сайтты ашқан барлық адамға онлайн көрінеді.</p>
+      <p id="regMsg" class="msg hidden"></p>
+      <p class="hint" id="regHint">Аты-жөніңізді енгізсеңіз, жеке кабинетіңіз ашылады. Бұрын тіркелген болсаңыз — сол кабинетіңіз жалғасады.</p>
     </div>
 
+    <!-- Жеке кабинет -->
+    <div class="card hidden" id="cabinetCard">
+      <h2>👤 Жеке кабинет</h2>
+      <p class="cabinet-name">Сәлеметсіз бе, <b id="cabinetName"></b>!</p>
+      <p class="hint">Сіз жүйеге кіріп отырсыз — админ рандомайзерді бастағанда сіз қатысасыз. Төменде барлық тіркелген студенттер тізімі көрсетіледі.</p>
+      <p id="cabinetMsg" class="msg success hidden"></p>
+      <button id="studentLogoutBtn" class="link">🚪 Кабинеттен шығу</button>
+    </div>
+
+    <!-- Админ панель — тек админге көрінеді -->
+    <div class="card admin-only" id="adminPanel">
+      <h2>🔐 Админ панель</h2>
+      <p class="hint" id="adminDrawStatus" style="margin-top:0">Қалған таңдау: 10</p>
+      <button id="pickBtn" class="admin-only" disabled>🎲 Кездейсоқ таңдау</button>
+      <p class="hint">Рандомайзер тек <b>кіріп отырған</b> және <b>бұрын таңдалмаған</b> студенттер арасынан бір студентті таңдайды. Барлығы — 10 таңдау.</p>
+      <p id="adminMsg" class="msg error hidden"></p>
+      <button id="clearAll" class="link danger">🗑 Барлық деректерді тазалау</button>
+      <p class="hint">Тазалау: студенттер тізімі, таңдалғандар және 10 таңдау санауышы басынан басталады.</p>
+    </div>
+
+    <!-- Қатысушылар -->
     <div class="card">
       <h2>Қатысушылар <span id="count" class="badge">0</span></h2>
       <div id="studentList" class="chips"></div>
-      <p class="hint guest-only">Есімдер тізімі тек админге көрінеді.</p>
-      <button id="clearAll" class="link danger admin-only">Барлық студенттерді тазалау</button>
+      <p class="hint" id="listHint">Толық тізімді көру үшін аты-жөніңізді енгізіп, жеке кабинетіңізге кіріңіз.</p>
     </div>
   </section>
 
@@ -180,9 +255,12 @@
       <div class="stage-label" id="stageLabel">Таңдалған жоқ</div>
       <div class="stage-name" id="stageName">—</div>
     </div>
-    <button id="pickBtn" class="admin-only" disabled>🎲 Кездейсоқ таңдау</button>
-    <p class="hint guest-only">Таңдауды тек админ бастай алады.</p>
-    <button id="resetPick" class="link admin-only">Жазуды тазалау</button>
+    <div class="stats">
+      <div class="stat"><b id="statCount">0</b><span>Қатысушылар саны</span></div>
+      <div class="stat"><b id="statOnline">0</b><span>Кіріп отырғандар</span></div>
+      <div class="stat"><b id="statRemaining">10</b><span>Қалған таңдау</span></div>
+    </div>
+    <p class="hint" id="stageHint">Рандомайзер батырмасын тек админ баса алады. Нәтиже осында, ортада алтын әріптермен шығады.</p>
   </section>
 </main>
 
@@ -204,19 +282,33 @@
 const $ = (id) => document.getElementById(id);
 
 // Client-side password for the offline (static hosting) mode.
-// In server mode the password is checked on the server (ADMIN_PASSWORD).
-const LOCAL_ADMIN_PASSWORD = 'admin123';
+// Server mode-та құпия сөз серверде тексеріледі (ADMIN_PASSWORD).
+const LOCAL_ADMIN_PASSWORD = 'qwerty2027@';
+const MAX_DRAWS = 10;
 
 const LS_STUDENTS = 'giveaway_students';
-const LS_PICK = 'giveaway_pick';
+const LS_WINNERS = 'giveaway_winners';
+const LS_PICK = 'giveaway_pick'; // ескі пішім (миграция үшін)
 const LS_ADMIN_TOKEN = 'giveaway_admin_token';
+const LS_STUDENT_TOKEN = 'giveaway_student_token';
+const LS_CURRENT = 'giveaway_current_student_id';
 
 let mode = 'server';            // 'server' | 'local'
-let students = [];
-let currentPick = null;
+let students = [];              // толық тізім (тек авторизацияланғанда)
+let winners = [];               // таңдалғандар [{studentId,name,pickedAt,round}]
+let totalCount = 0;
+let onlineCountVal = 0;
+let currentStudent = null;      // {id,name} | null
 let spinning = false;
 let isAdminUser = false;
 let adminToken = localStorage.getItem(LS_ADMIN_TOKEN) || null;
+let studentToken = localStorage.getItem(LS_STUDENT_TOKEN) || null;
+let es = null;
+const seenWinners = new Set();
+
+function winnerKey(w) { return `${w.studentId}|${w.pickedAt}|${w.round}`; }
+function winnerIdSet() { return new Set(winners.map((w) => w.studentId)); }
+function remainingDraws() { return Math.max(0, MAX_DRAWS - winners.length); }
 
 /* ---------------- api helpers ---------------- */
 
@@ -227,6 +319,7 @@ async function apiFetch(path, opts = {}, timeoutMs = 5000) {
     const headers = Object.assign({}, opts.headers);
     if (opts.body) headers['Content-Type'] = 'application/json';
     if (adminToken) headers['x-admin-token'] = adminToken;
+    if (studentToken) headers['x-student-token'] = studentToken;
     return await fetch(path, Object.assign({}, opts, { headers, signal: controller.signal }));
   } finally {
     clearTimeout(t);
@@ -243,18 +336,48 @@ async function post(path, body) {
 
 async function del(path) {
   try {
-    await apiFetch(path, { method: 'DELETE' });
+    return await apiFetch(path, { method: 'DELETE' });
+  } catch (e) {
+    return null;
+  }
+}
+
+async function refreshState() {
+  if (mode !== 'server') return;
+  try {
+    const r = await apiFetch('/api/state');
+    if (r.ok) applyState(await r.json());
   } catch (e) { /* ignore */ }
 }
 
-/* ---------------- admin ---------------- */
+/* ---------------- messages ---------------- */
+
+function showMsg(el, text, kind) {
+  if (!text) { el.classList.add('hidden'); el.textContent = ''; return; }
+  el.textContent = text;
+  el.className = 'msg ' + (kind || '');
+  el.classList.remove('hidden');
+}
+function showRegMsg(text, kind) { showMsg($('regMsg'), text, kind); }
+function showCabinetMsg(text, kind) { showMsg($('cabinetMsg'), text, kind); }
+function showAdminMsg(text) { showMsg($('adminMsg'), text, 'error'); }
+
+/* ---------------- auth state ---------------- */
 
 function setAdmin(v) {
   isAdminUser = v;
   document.body.classList.toggle('is-admin', v);
   $('adminBtn').classList.toggle('hidden', v);
-  $('logoutBtn').classList.toggle('hidden', !v);
+  $('adminLogoutBtn').classList.toggle('hidden', !v);
+  updatePickBtn();
   render();
+}
+
+function clearStudentToken() {
+  studentToken = null;
+  localStorage.removeItem(LS_STUDENT_TOKEN);
+  localStorage.removeItem(LS_CURRENT);
+  currentStudent = null;
 }
 
 async function checkAdmin() {
@@ -279,6 +402,7 @@ async function login(password) {
       setAdmin(true);
       return true;
     }
+    $('modalError').textContent = 'Қате құпия сөз!';
     $('modalError').classList.remove('hidden');
     return false;
   }
@@ -287,15 +411,20 @@ async function login(password) {
       method: 'POST',
       body: JSON.stringify({ password })
     });
-    const d = await r.json();
+    const d = await r.json().catch(() => ({}));
     if (r.ok && d.token) {
       adminToken = d.token;
       localStorage.setItem(LS_ADMIN_TOKEN, d.token);
       closeModal();
       setAdmin(true);
+      connect();          // SSE-ны админ токенімен қайта қосу
+      await refreshState();
       return true;
     }
-  } catch (e) { /* ignore */ }
+    $('modalError').textContent = d.error || 'Қате құпия сөз!';
+  } catch (e) {
+    $('modalError').textContent = 'Серверге қосылу мүмкін емес.';
+  }
   $('modalError').classList.remove('hidden');
   return false;
 }
@@ -306,6 +435,24 @@ function logout() {
   localStorage.removeItem(LS_ADMIN_TOKEN);
   sessionStorage.removeItem('localAdmin');
   setAdmin(false);
+  if (mode === 'server') {
+    connect();
+    refreshState();
+  }
+}
+
+async function logoutStudent() {
+  clearStudentToken();
+  if (mode === 'local') {
+    localSave();
+    renderAllLocal();
+    showPick(winners.length ? winners[winners.length - 1] : null);
+    return;
+  }
+  connect();              // SSE анонимді болып қайта қосылады — presence өшеді
+  await refreshState();
+  renderCabinet();
+  render();
 }
 
 function openModal() {
@@ -319,49 +466,113 @@ function closeModal() {
   $('modal').classList.add('hidden');
 }
 
+/* ---------------- validation ---------------- */
+
+function validateNameClient(raw) {
+  if (typeof raw !== 'string') return { error: 'Аты-жөнін енгізіңіз' };
+  const name = raw.replace(/\s+/g, ' ').trim();
+  if (name.length < 2) return { error: 'Аты-жөнін толық енгізіңіз' };
+  if (name.length > 80) return { error: 'Аты-жөні тым ұзын (80 таңбадан аспуы керек)' };
+  if (!/\p{L}/u.test(name)) return { error: 'Аты-жөнінде әріптер болуы керек' };
+  return { name };
+}
+
 /* ---------------- rendering ---------------- */
 
 function updatePickBtn() {
-  $('pickBtn').disabled = !(isAdminUser && students.length && !spinning);
+  const btn = $('pickBtn');
+  btn.disabled = !(isAdminUser && students.length && !spinning && remainingDraws() > 0);
+  btn.textContent = remainingDraws() <= 0
+    ? '⛔ Таңдаулар аяқталды (10/10)'
+    : '🎲 Кездейсоқ таңдау';
+}
+
+function renderWinners() {
+  $('winnersCount').textContent = `${winners.length}/${MAX_DRAWS}`;
+  const list = $('winnersList');
+  list.innerHTML = '';
+  winners.forEach((w, i) => {
+    const li = document.createElement('li');
+    li.className = 'winner-item';
+    li.textContent = `${w.round || i + 1}. ${w.name}`;
+    list.appendChild(li);
+  });
+  $('winnersEmpty').classList.toggle('hidden', winners.length > 0);
+  $('remainingText').textContent = remainingDraws() <= 0
+    ? '⛔ Таңдаулар аяқталды (10/10). Жаңа ойынды тек админ тазалау арқылы бастай алады.'
+    : `Қалған таңдау саны: ${remainingDraws()}`;
+  $('adminDrawStatus').textContent = `Жасалған таңдау: ${winners.length}/10 · Қалған: ${remainingDraws()}`;
+}
+
+function renderCabinet() {
+  const inCabinet = !!currentStudent;
+  document.body.classList.toggle('is-student', inCabinet);
+  $('registerCard').classList.toggle('hidden', inCabinet);
+  $('cabinetCard').classList.toggle('hidden', !inCabinet);
+  if (inCabinet) $('cabinetName').textContent = currentStudent.name;
+}
+
+function updateStats() {
+  $('count').textContent = totalCount;
+  $('statCount').textContent = totalCount;
+  const online = mode === 'server' ? onlineCountVal : (currentStudent ? 1 : 0);
+  $('statOnline').textContent = online;
+  $('onlineCount').textContent = online;
+  $('statRemaining').textContent = remainingDraws();
 }
 
 function render() {
-  $('count').textContent = students.length;
-
+  updateStats();
+  const showList = isAdminUser || !!currentStudent;
   const list = $('studentList');
   list.innerHTML = '';
-  if (isAdminUser) {
-    if (!students.length) {
-      const p = document.createElement('p');
-      p.className = 'empty';
-      p.textContent = 'Әзірге тіркелген студент жоқ.';
-      list.appendChild(p);
-    } else {
-      for (const s of students) {
-        const chip = document.createElement('div');
-        chip.className = 'chip';
-        const name = document.createElement('span');
-        name.textContent = s.name;
+  const wIds = winnerIdSet();
+
+  if (!showList) {
+    const p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = totalCount
+      ? 'Толық тізім жеке кабинет ашылғаннан кейін көрінеді.'
+      : 'Әзірге тіркелген студент жоқ.';
+    list.appendChild(p);
+  } else if (!students.length) {
+    const p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = 'Әзірге тіркелген студент жоқ.';
+    list.appendChild(p);
+  } else {
+    for (const s of students) {
+      const isWinner = wIds.has(s.id);
+      const isYou = currentStudent && s.id === currentStudent.id;
+      const isOnline = mode === 'local' ? !!isYou : !!s.online;
+      const chip = document.createElement('div');
+      chip.className = 'chip' + (isWinner ? ' winner' : '');
+
+      const dot = document.createElement('span');
+      dot.className = 'sdot ' + (isOnline ? 'on' : 'off');
+      dot.title = isOnline ? 'Кіріп отыр' : 'Кірмеген';
+      chip.appendChild(dot);
+
+      const name = document.createElement('span');
+      name.textContent = s.name + (isYou ? ' (сіз)' : '') + (isWinner ? ' 🏆' : '');
+      chip.appendChild(name);
+
+      if (isAdminUser) {
         const x = document.createElement('button');
         x.className = 'del';
         x.textContent = '✕';
         x.title = 'Өшіру';
         x.setAttribute('aria-label', s.name + ' — өшіру');
         x.addEventListener('click', () => removeStudent(s.id));
-        chip.appendChild(name);
         chip.appendChild(x);
-        list.appendChild(chip);
       }
+      list.appendChild(chip);
     }
-  } else {
-    const p = document.createElement('p');
-    p.className = 'empty';
-    p.textContent = students.length
-      ? 'Есімдер тізімі тек админге көрінеді.'
-      : 'Әзірге тіркелген студент жоқ.';
-    list.appendChild(p);
   }
 
+  $('listHint').textContent = showList
+    ? '🟢 — кіріп отырған студент. Тізім барлық тіркелген студенттердің жеке кабинетінде көрінеді.'
+    : 'Толық тізімді көру үшін аты-жөніңізді енгізіп, жеке кабинетіңізге кіріңіз.';
   updatePickBtn();
 }
 
@@ -373,7 +584,7 @@ function showPick(pick) {
     el.className = 'stage-name';
     return;
   }
-  $('stageLabel').textContent = '🌟 Таңдалған студент';
+  $('stageLabel').textContent = `🌟 Таңдалған студент${pick.round ? ' (#' + pick.round + ')' : ''}`;
   el.textContent = pick.name;
   el.className = 'stage-name gold';
 }
@@ -384,7 +595,13 @@ function spin(pick) {
   if (spinning) return;
   spinning = true;
   updatePickBtn();
-  $('stageLabel').textContent = '🎰 Танылуда...';
+  $('stageLabel').textContent = '🎰 Таңдалуда...';
+
+  const wIds = winnerIdSet();
+  const pool = students
+    .filter((s) => (mode === 'local' || s.online) && (s.id === pick.studentId || !wIds.has(s.id)))
+    .map((s) => s.name);
+  if (!pool.length) pool.push(pick.name);
 
   const total = 2800;
   const start = performance.now();
@@ -393,9 +610,7 @@ function spin(pick) {
     const elapsed = performance.now() - start;
     if (elapsed >= total) { finish(); return; }
     const prog = elapsed / total;
-    const name = students.length
-      ? students[Math.floor(Math.random() * students.length)].name
-      : '...';
+    const name = pool[Math.floor(Math.random() * pool.length)];
     const el = $('stageName');
     el.textContent = name;
     el.className = 'stage-name spin';
@@ -404,7 +619,7 @@ function spin(pick) {
 
   function finish() {
     spinning = false;
-    showPick(currentPick || pick);   // always show the latest pick
+    showPick(pick);
     updatePickBtn();
     render();
     launchConfetti();
@@ -416,17 +631,78 @@ function spin(pick) {
 /* ---------------- state ---------------- */
 
 function applyState(s, animate = true) {
-  students = Array.isArray(s.students) ? s.students : [];
-  const newPick = s.pick || null;
-  const isNew = newPick && (!currentPick || newPick.pickedAt !== currentPick.pickedAt);
-  currentPick = newPick;
-  if (isNew && !spinning && animate) {
-    render();
-    spin(currentPick);
+  if (!s || typeof s !== 'object') return;
+  if (typeof s.count === 'number') totalCount = s.count;
+  if (typeof s.onlineCount === 'number') onlineCountVal = s.onlineCount;
+  if (Array.isArray(s.winners)) winners = s.winners;
+
+  if (Array.isArray(s.students)) {
+    students = s.students;
+    if (s.meId) {
+      const me = students.find((x) => x.id === s.meId);
+      if (me) currentStudent = { id: me.id, name: me.name };
+    } else if (studentToken) {
+      // Тізім админ токені арқылы келді, ал студент токені жарамсыз — тазалаймыз
+      clearStudentToken();
+    }
   } else {
-    if (!spinning) showPick(currentPick);
-    render();
+    // Қоғамдық state: есімдер жоқ. Студент токені болса — сессия жарамсыз (өшірілген/тазаланған).
+    students = [];
+    if (studentToken) clearStudentToken();
   }
+
+  renderWinners();
+  render();
+  renderCabinet();
+
+  const fresh = winners.filter((w) => !seenWinners.has(winnerKey(w)));
+  fresh.forEach((w) => seenWinners.add(winnerKey(w)));
+
+  if (fresh.length) {
+    const last = fresh[fresh.length - 1];
+    if (animate && !spinning) spin(last);
+    else if (!spinning) showPick(last);
+  } else if (!spinning) {
+    showPick(winners.length ? winners[winners.length - 1] : null);
+  }
+}
+
+/* ---------------- registration ---------------- */
+
+async function registerStudent(name) {
+  showRegMsg('');
+  if (mode === 'local') {
+    const res = localRegister(name);
+    showCabinetMsg(
+      res.existing
+        ? 'Сіз бұрын тіркелгенсіз — жеке кабинетіңіз ашылды.'
+        : 'Тіркелдіңіз! Жеке кабинетіңіз ашылды.',
+      'success'
+    );
+    return;
+  }
+  const r = await post('/api/students', { name });
+  if (!r) {
+    showRegMsg('Серверге қосылу мүмкін емес. Кейін қайталап көріңіз.', 'error');
+    return;
+  }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.student || !d.token) {
+    showRegMsg(d.error || 'Тіркелу сәтсіз аяқталды.', 'error');
+    return;
+  }
+  studentToken = d.token;
+  localStorage.setItem(LS_STUDENT_TOKEN, d.token);
+  currentStudent = { id: d.student.id, name: d.student.name };
+  renderCabinet();
+  connect(); // presence ретінде тіркелеміз (кіріп отырған болып белгіленеміз)
+  await refreshState();
+  showCabinetMsg(
+    d.existing
+      ? 'Сіз бұрын тіркелгенсіз — жеке кабинетіңіз ашылды.'
+      : 'Тіркелдіңіз! Жеке кабинетіңіз ашылды.',
+    'success'
+  );
 }
 
 /* ---------------- local (offline) mode ---------------- */
@@ -434,119 +710,215 @@ function applyState(s, animate = true) {
 function localLoad() {
   try { students = JSON.parse(localStorage.getItem(LS_STUDENTS)) || []; }
   catch (e) { students = []; }
-  try { currentPick = JSON.parse(localStorage.getItem(LS_PICK)); }
-  catch (e) { currentPick = null; }
+  if (!Array.isArray(students)) students = [];
+
+  try { winners = JSON.parse(localStorage.getItem(LS_WINNERS)); }
+  catch (e) { winners = null; }
+  if (!Array.isArray(winners)) {
+    let old = null;
+    try { old = JSON.parse(localStorage.getItem(LS_PICK)); } catch (e) { old = null; }
+    winners = (old && old.name)
+      ? [{ studentId: (old.id !== undefined ? old.id : null), name: old.name, pickedAt: old.pickedAt || Date.now(), round: 1 }]
+      : [];
+  }
+  winners.forEach((w) => seenWinners.add(winnerKey(w)));
+
+  const curId = localStorage.getItem(LS_CURRENT);
+  const me = curId !== null ? students.find((s) => String(s.id) === String(curId)) : null;
+  currentStudent = me ? { id: me.id, name: me.name } : null;
+  totalCount = students.length;
 }
 
 function localSave() {
   localStorage.setItem(LS_STUDENTS, JSON.stringify(students));
-  localStorage.setItem(LS_PICK, JSON.stringify(currentPick));
+  localStorage.setItem(LS_WINNERS, JSON.stringify(winners));
+  if (currentStudent) localStorage.setItem(LS_CURRENT, String(currentStudent.id));
+  else localStorage.removeItem(LS_CURRENT);
+}
+
+function renderAllLocal() {
+  totalCount = students.length;
+  renderWinners();
+  render();
+  renderCabinet();
+  updatePickBtn();
 }
 
 function localRegister(name) {
-  students.push({ id: Date.now() + Math.random(), name, createdAt: Date.now() });
+  const key = name.toLowerCase();
+  const existing = students.find((s) => s.name.toLowerCase() === key);
+  if (existing) {
+    currentStudent = { id: existing.id, name: existing.name };
+    localSave();
+    renderAllLocal();
+    return { existing: true };
+  }
+  const st = { id: Date.now() + Math.random(), name, createdAt: Date.now(), online: true, winner: false };
+  students.push(st);
+  currentStudent = { id: st.id, name: st.name };
   localSave();
-  render();
-  showPick(currentPick);
+  renderAllLocal();
+  return { existing: false };
 }
 
 function localPick() {
-  if (!students.length) return;
-  currentPick = {
-    name: students[Math.floor(Math.random() * students.length)].name,
-    pickedAt: Date.now()
-  };
+  showAdminMsg('');
+  if (winners.length >= MAX_DRAWS) {
+    showAdminMsg('Рандомайзер аяқталды: барлығы 10 таңдау жасалып қойды.');
+    return;
+  }
+  const wIds = winnerIdSet();
+  const eligible = students.filter((s) => !wIds.has(s.id));
+  if (!eligible.length) {
+    showAdminMsg('Таңдау үшін студент жоқ, немесе бәрі бұрын таңдалып қойған.');
+    return;
+  }
+  const s = eligible[Math.floor(Math.random() * eligible.length)];
+  const winner = { studentId: s.id, name: s.name, pickedAt: Date.now(), round: winners.length + 1 };
+  winners.push(winner);
+  seenWinners.add(winnerKey(winner));
   localSave();
-  spin(currentPick);
+  renderWinners();
+  render();
+  spin(winner);
 }
 
 function localRemove(id) {
   students = students.filter((s) => s.id !== id);
+  if (currentStudent && currentStudent.id === id) currentStudent = null;
   localSave();
-  render();
-}
-
-function localReset() {
-  currentPick = null;
-  localSave();
-  showPick(null);
+  renderAllLocal();
 }
 
 function localClear() {
   students = [];
-  currentPick = null;
+  winners = [];
+  seenWinners.clear();
+  currentStudent = null;
   localSave();
-  render();
+  renderAllLocal();
   showPick(null);
 }
 
 function removeStudent(id) {
-  if (mode === 'local') localRemove(id);
-  else del('/api/students/' + id);
+  if (mode === 'local') { localRemove(id); return; }
+  del('/api/students/' + id).then(async (r) => {
+    if (r && r.status === 403) {
+      logout();
+      showAdminMsg('Админ сессиясы ажыратылды. Қайта кіріңіз.');
+    } else if (r && !r.ok) {
+      await refreshState();
+    }
+  });
 }
 
 /* ---------------- real-time (server mode) ---------------- */
 
 function connect() {
-  const es = new EventSource('/api/events');
-  es.addEventListener('state', (e) => applyState(JSON.parse(e.data)));
-  es.addEventListener('pick', (e) => applyState({ students: students, pick: JSON.parse(e.data) }));
+  if (es) { try { es.close(); } catch (e) { /* ignore */ } es = null; }
+  const params = new URLSearchParams();
+  if (studentToken) params.set('studentToken', studentToken);
+  if (adminToken) params.set('adminToken', adminToken);
+  const qs = params.toString();
+  es = new EventSource('/api/events' + (qs ? '?' + qs : ''));
+
+  es.addEventListener('state', (e) => {
+    try { applyState(JSON.parse(e.data)); } catch (err) { /* ignore */ }
+  });
+  es.addEventListener('pick', (e) => {
+    try {
+      const w = JSON.parse(e.data);
+      if (!seenWinners.has(winnerKey(w))) {
+        seenWinners.add(winnerKey(w));
+        if (!spinning) spin(w);
+      }
+    } catch (err) { /* ignore */ }
+  });
   es.addEventListener('presence', (e) => {
-    $('onlineCount').textContent = JSON.parse(e.data).online;
+    try {
+      const d = JSON.parse(e.data);
+      if (typeof d.onlineStudents === 'number') {
+        onlineCountVal = d.onlineStudents;
+        updateStats();
+      }
+    } catch (err) { /* ignore */ }
   });
 }
 
-setInterval(async () => {
-  if (mode !== 'server') return;
-  try {
-    const r = await apiFetch('/api/state');
-    if (r.ok) applyState(await r.json());
-  } catch (e) { /* ignore */ }
+setInterval(() => {
+  if (mode === 'server') refreshState();
 }, 5000);
 
 /* ---------------- events ---------------- */
 
 $('regForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const name = $('nameInput').value.trim();
-  if (!name) return;
-  $('nameInput').value = '';
-  if (mode === 'local') {
-    localRegister(name);
-  } else {
-    await post('/api/students', { name });
+  const v = validateNameClient($('nameInput').value);
+  if (v.error) {
+    showRegMsg(v.error, 'error');
+    $('nameInput').focus();
+    return;
   }
+  await registerStudent(v.name);
+  $('nameInput').value = '';
   $('nameInput').focus();
 });
 
+$('studentLogoutBtn').addEventListener('click', logoutStudent);
+
 $('pickBtn').addEventListener('click', async () => {
+  showAdminMsg('');
   if (mode === 'local') { localPick(); return; }
   const r = await post('/api/pick');
-  if (r && r.status === 403) {
-    logout();
-    alert('Админ сессиясы ажыратылды (сервер қайта іске қосылған болуы мүмкін). Қайта кіріңіз.');
+  if (!r) {
+    showAdminMsg('Серверге қосылу мүмкін емес.');
+    return;
   }
-});
-
-$('resetPick').addEventListener('click', () => {
-  if (mode === 'local') localReset();
-  else post('/api/reset-pick');
+  if (r.status === 403) {
+    logout();
+    showAdminMsg('Админ сессиясы ажыратылды (сервер қайта іске қосылған болуы мүмкін). Қайта кіріңіз.');
+    return;
+  }
+  if (!r.ok) {
+    const d = await r.json().catch(() => ({}));
+    showAdminMsg(d.error || 'Таңдау жүзеге аспады.');
+    return;
+  }
+  // Сәтті таңдау: нәтиже SSE/polling арқылы spin() болып келеді.
+  await refreshState();
 });
 
 $('clearAll').addEventListener('click', async () => {
-  if (!students.length) return;
-  if (!confirm('Барлық тіркелген студенттерді өшіресіз бе?')) return;
-  if (mode === 'local') localClear();
-  else await post('/api/clear');
+  if (!confirm('Барлық студенттерді өшіріп, таңдалғандар тізімі мен 10 таңдау санауышын басынан бастайсыз ба?')) return;
+  showAdminMsg('');
+  if (mode === 'local') {
+    localClear();
+    showAdminMsg('');
+    return;
+  }
+  const r = await post('/api/clear');
+  if (r && r.status === 403) {
+    logout();
+    showAdminMsg('Админ сессиясы ажыратылды. Қайта кіріңіз.');
+    return;
+  }
+  if (r && !r.ok) {
+    showAdminMsg('Тазалау сәтсіз аяқталды.');
+    return;
+  }
+  await refreshState();
 });
 
 $('adminBtn').addEventListener('click', openModal);
+$('adminLogoutBtn').addEventListener('click', logout);
 $('modalCancel').addEventListener('click', closeModal);
 $('modalLogin').addEventListener('click', () => login($('adminPassword').value));
 $('adminPassword').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') login($('adminPassword').value);
 });
-$('logoutBtn').addEventListener('click', logout);
+$('modal').addEventListener('click', (e) => {
+  if (e.target === $('modal')) closeModal();
+});
 
 /* ---------------- confetti ---------------- */
 
@@ -615,22 +987,22 @@ function tickConfetti() {
     const r = await apiFetch('/api/state');
     if (r.ok) {
       mode = 'server';
-      applyState(await r.json(), false);   // no roulette on page load
+      applyState(await r.json(), false);   // бет ашылғанда рулеткасыз
       connect();
       if (adminToken) checkAdmin();
-      else setAdmin(false);
       return;
     }
   } catch (e) { /* fall through to local mode */ }
 
-  // Static hosting / server offline → single-device localStorage mode
+  // Static hosting / сервер жоқ → локалды режим (localStorage)
   mode = 'local';
   $('onlineWrap').classList.add('hidden');
   $('regHint').textContent = 'Сервер қолжетімсіз — локалды режим: деректер тек осы құрылғыда сақталады.';
+  $('stageHint').textContent = 'Локалды режим: рандомайзер батырмасы тек осы құрылғыдағы админге көрінеді.';
   localLoad();
   setAdmin(sessionStorage.getItem('localAdmin') === '1');
-  render();
-  showPick(currentPick);
+  renderAllLocal();
+  showPick(winners.length ? winners[winners.length - 1] : null);
 })();
 </script>
 </body>
