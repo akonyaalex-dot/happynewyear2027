@@ -740,6 +740,13 @@ async function registerStudent(name) {
   renderCabinet();
   connect(); // presence ретінде тіркелеміз (кіріп отырған болып белгіленеміз)
   await refreshState();
+  // SSE presence серверде тіркелгенше қысқа күту — online тізімі бірден дұрыс болу үшін
+  for (let i = 0; i < 10; i++) {
+    const me = students.find((x) => currentStudent && x.id === currentStudent.id);
+    if (me && me.online) break;
+    await new Promise((r) => setTimeout(r, 200));
+    await refreshState();
+  }
   showCabinetMsg(
     d.existing
       ? 'Сіз бұрын тіркелгенсіз — жеке кабинетіңіз ашылды.'
