@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎉 Жаңа жыл 2027 — Студенттер рандомайзеры</title>
+<style>
+  :root{
+    --gold:#ffd700; --gold-deep:#b8860b;
+    --bg1:#0b1026; --bg2:#141a3a;
+    --card:rgba(255,255,255,.06); --border:rgba(255,215,0,.25);
+    --muted:#9aa3c7;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; color:#eef1ff;
+    font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;
+    background:
+      radial-gradient(1200px 800px at 85% -10%, #2a2f6b 0%, transparent 60%),
+      radial-gradient(1000px 700px at -10% 110%, #3a2a00 0%, transparent 55%),
+      linear-gradient(160deg, var(--bg1), var(--bg2));
+    background-attachment:fixed;
+  }
+  .hidden{display:none !important}
+  header{
+    display:flex; justify-content:space-between; align-items:center; gap:16px;
+    padding:20px 28px; flex-wrap:wrap;
+  }
+  h1{
+    margin:0; font-size:clamp(1.2rem,3vw,1.9rem); font-weight:800;
+    background:linear-gradient(90deg,#ffe680,#ffd700,#b8860b);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .header-right{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .online{
+    display:flex; align-items:center; gap:8px;
+    background:var(--card); border:1px solid var(--border);
+    padding:8px 14px; border-radius:999px; font-size:.95rem;
+  }
+  .dot{
+    width:10px; height:10px; border-radius:50%;
+    background:#2ecc71; box-shadow:0 0 8px #2ecc71;
+    animation:pulse 1.6s infinite;
+  }
+  @keyframes pulse{50%{opacity:.35}}
+  .admin-btn{
+    background:rgba(255,255,255,.1); color:#ffe680;
+    border:1px solid var(--border); padding:8px 14px;
+    font-size:.9rem; font-weight:600;
+  }
+  .admin-btn:hover{background:rgba(255,215,0,.15)}
+  main{
+    display:grid; grid-template-columns:minmax(300px,430px) 1fr;
+    gap:20px; padding:0 28px 48px; align-items:start;
+  }
+  @media(max-width:880px){ main{grid-template-columns:1fr} }
+  .side{display:flex; flex-direction:column; gap:20px}
+  .card{
+    background:var(--card); border:1px solid var(--border);
+    border-radius:16px; padding:20px;
+  }
+  .card h2{margin:0 0 14px; font-size:1.15rem; color:#ffe680}
+  form{display:flex; gap:10px}
+  input{
+    flex:1; min-width:0; padding:12px 14px; border-radius:10px;
+    border:1px solid var(--border); background:rgba(0,0,0,.3);
+    color:#fff; font-size:1rem; outline:none; font-family:inherit;
+  }
+  input:focus{border-color:var(--gold); box-shadow:0 0 0 3px rgba(255,215,0,.15)}
+  button{
+    cursor:pointer; border:none; border-radius:10px;
+    padding:12px 18px; font-size:1rem; font-weight:600;
+    transition:transform .12s, box-shadow .12s, opacity .12s;
+    font-family:inherit;
+  }
+  button:active{transform:scale(.97)}
+  #regForm button{background:linear-gradient(135deg,#ffd700,#b8860b); color:#241a00; white-space:nowrap}
+  .hint{margin:12px 2px 0; font-size:.85rem; color:var(--muted)}
+  .badge{
+    background:rgba(255,215,0,.15); color:#ffe680;
+    border-radius:999px; padding:2px 10px; font-size:.85rem;
+  }
+  .chips{display:flex; flex-wrap:wrap; gap:8px; min-height:44px}
+  .chip{
+    display:flex; align-items:center; gap:6px;
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12);
+    padding:7px 8px 7px 14px; border-radius:999px;
+    animation:fadeIn .25s;
+  }
+  @keyframes fadeIn{from{opacity:0; transform:translateY(4px)}to{opacity:1}}
+  .del{
+    background:transparent; color:#ff8a80; font-size:.85rem;
+    padding:2px 7px; border-radius:50%;
+  }
+  .del:hover{background:rgba(255,80,80,.15)}
+  .empty{color:#8b93b8; font-size:.9rem; margin:4px}
+  .link{background:transparent; color:var(--muted); text-decoration:underline; padding:6px}
+  .link.danger{color:#ff8a80}
+  .stage-card{
+    display:flex; flex-direction:column; align-items:center; gap:18px;
+    padding:36px 24px; text-align:center; min-height:380px;
+  }
+  .stage{min-height:220px; display:flex; flex-direction:column; justify-content:center; gap:12px; width:100%}
+  .stage-label{
+    font-size:.95rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
+  }
+  .stage-name{
+    font-size:clamp(2rem,7vw,5rem); font-weight:800; line-height:1.15;
+    word-break:break-word;
+  }
+  .stage-name.spin{color:#cfd6ff; font-size:clamp(1.4rem,4vw,2.6rem); font-weight:700}
+  .stage-name.gold{
+    background:linear-gradient(100deg,#8a6d00 0%,#ffd700 22%,#fff8d0 50%,#ffd700 78%,#8a6d00 100%);
+    background-size:200% auto;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 0 24px rgba(255,215,0,.45));
+    animation:shine 2.4s linear infinite, pop .55s cubic-bezier(.2,1.6,.4,1);
+  }
+  @keyframes shine{to{background-position:200% center}}
+  @keyframes pop{0%{transform:scale(.5); opacity:0}100%{transform:scale(1); opacity:1}}
+  #pickBtn{
+    background:linear-gradient(135deg,#ffd700,#ffaa00); color:#241a00;
+    font-size:1.15rem; padding:14px 36px;
+    box-shadow:0 6px 24px rgba(255,180,0,.35);
+  }
+  #pickBtn:disabled{opacity:.4; cursor:not-allowed; box-shadow:none}
+  /* guest / admin visibility */
+  body:not(.is-admin) .admin-only{display:none !important}
+  body.is-admin .guest-only{display:none !important}
+  /* modal */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,.65);
+    display:flex; align-items:center; justify-content:center;
+    z-index:100; padding:20px;
+  }
+  .modal{
+    background:#1a2040; border:1px solid var(--border);
+    border-radius:16px; padding:24px; width:100%; max-width:360px;
+    display:flex; flex-direction:column; gap:14px;
+  }
+  .modal h3{margin:0; color:#ffe680; font-size:1.1rem}
+  .modal-error{color:#ff8a80; font-size:.9rem; margin:0}
+  .modal-actions{display:flex; justify-content:flex-end; align-items:center; gap:12px}
+  .modal-actions button{background:linear-gradient(135deg,#ffd700,#b8860b); color:#241a00}
+  #confetti{position:fixed; inset:0; pointer-events:none; z-index:50}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎉 Жаңа жыл 2027 — Студенттер рандомайзеры</h1>
+  <div class="header-right">
+    <div class="online" id="onlineWrap"><span class="dot"></span> Онлайн: <b id="onlineCount">–</b> адам</div>
+    <button id="adminBtn" class="admin-btn">🔒 Админ</button>
+    <button id="logoutBtn" class="admin-btn hidden">🚪 Шығу</button>
+  </div>
+</header>
+
+<main>
+  <section class="side">
+    <div class="card">
+      <h2>Тіркелу</h2>
+      <form id="regForm">
+        <input id="nameInput" placeholder="Аты-жөні (мәс., Айбек Смағұлов)" maxlength="80" autocomplete="off">
+        <button type="submit">Тіркелу</button>
+      </form>
+      <p class="hint" id="regHint">Тіркелген студенттер тізімі сайтты ашқан барлық адамға онлайн көрінеді.</p>
+    </div>
+
+    <div class="card">
+      <h2>Қатысушылар <span id="count" class="badge">0</span></h2>
+      <div id="studentList" class="chips"></div>
+      <p class="hint guest-only">Есімдер тізімі тек админге көрінеді.</p>
+      <button id="clearAll" class="link danger admin-only">Барлық студенттерді тазалау</button>
+    </div>
+  </section>
+
+  <section class="card stage-card">
+    <div class="stage">
+      <div class="stage-label" id="stageLabel">Таңдалған жоқ</div>
+      <div class="stage-name" id="stageName">—</div>
+    </div>
+    <button id="pickBtn" class="admin-only" disabled>🎲 Кездейсоқ таңдау</button>
+    <p class="hint guest-only">Таңдауды тек админ бастай алады.</p>
+    <button id="resetPick" class="link admin-only">Жазуды тазалау</button>
+  </section>
+</main>
+
+<div id="modal" class="modal-overlay hidden">
+  <div class="modal">
+    <h3>🔒 Админ кіруі</h3>
+    <input type="password" id="adminPassword" placeholder="Құпия сөз" autocomplete="current-password">
+    <p class="modal-error hidden" id="modalError">Қате құпия сөз!</p>
+    <div class="modal-actions">
+      <button id="modalCancel" class="link">Болдырмау</button>
+      <button id="modalLogin">Кіру</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="confetti"></canvas>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+// Client-side password for the offline (static hosting) mode.
+// In server mode the password is checked on the server (ADMIN_PASSWORD).
+const LOCAL_ADMIN_PASSWORD = 'admin123';
+
+const LS_STUDENTS = 'giveaway_students';
+const LS_PICK = 'giveaway_pick';
+const LS_ADMIN_TOKEN = 'giveaway_admin_token';
+
+let mode = 'server';            // 'server' | 'local'
+let students = [];
+let currentPick = null;
+let spinning = false;
+let isAdminUser = false;
+let adminToken = localStorage.getItem(LS_ADMIN_TOKEN) || null;
+
+/* ---------------- api helpers ---------------- */
+
+async function apiFetch(path, opts = {}, timeoutMs = 5000) {
+  const controller = new AbortController();
+  const t = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const headers = Object.assign({}, opts.headers);
+    if (opts.body) headers['Content-Type'] = 'application/json';
+    if (adminToken) headers['x-admin-token'] = adminToken;
+    return await fetch(path, Object.assign({}, opts, { headers, signal: controller.signal }));
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+async function post(path, body) {
+  try {
+    await apiFetch(path, { method: 'POST', body: JSON.stringify(body || {}) });
+  } catch (e) { /* ignore */ }
+}
+
+async function del(path) {
+  try {
+    await apiFetch(path, { method: 'DELETE' });
+  } catch (e) { /* ignore */ }
+}
+
+/* ---------------- admin ---------------- */
+
+function setAdmin(v) {
+  isAdminUser = v;
+  document.body.classList.toggle('is-admin', v);
+  $('adminBtn').classList.toggle('hidden', v);
+  $('logoutBtn').classList.toggle('hidden', !v);
+  render();
+}
+
+async function checkAdmin() {
+  if (!adminToken) { setAdmin(false); return; }
+  try {
+    const r = await apiFetch('/api/admin/me');
+    if (r.ok) {
+      setAdmin(true);
+    } else {
+      adminToken = null;
+      localStorage.removeItem(LS_ADMIN_TOKEN);
+      setAdmin(false);
+    }
+  } catch (e) { /* offline — keep current view */ }
+}
+
+async function login(password) {
+  if (mode === 'local') {
+    if (password === LOCAL_ADMIN_PASSWORD) {
+      sessionStorage.setItem('localAdmin', '1');
+      closeModal();
+      setAdmin(true);
+      return true;
+    }
+    $('modalError').classList.remove('hidden');
+    return false;
+  }
+  try {
+    const r = await apiFetch('/api/admin/login', {
+      method: 'POST',
+      body: JSON.stringify({ password })
+    });
+    const d = await r.json();
+    if (r.ok && d.token) {
+      adminToken = d.token;
+      localStorage.setItem(LS_ADMIN_TOKEN, d.token);
+      closeModal();
+      setAdmin(true);
+      return true;
+    }
+  } catch (e) { /* ignore */ }
+  $('modalError').classList.remove('hidden');
+  return false;
+}
+
+function logout() {
+  if (mode === 'server') post('/api/admin/logout');
+  adminToken = null;
+  localStorage.removeItem(LS_ADMIN_TOKEN);
+  sessionStorage.removeItem('localAdmin');
+  setAdmin(false);
+}
+
+function openModal() {
+  $('adminPassword').value = '';
+  $('modalError').classList.add('hidden');
+  $('modal').classList.remove('hidden');
+  setTimeout(() => $('adminPassword').focus(), 50);
+}
+
+function closeModal() {
+  $('modal').classList.add('hidden');
+}
+
+/* ---------------- rendering ---------------- */
+
+function updatePickBtn() {
+  $('pickBtn').disabled = !(isAdminUser && students.length && !spinning);
+}
+
+function render() {
+  $('count').textContent = students.length;
+
+  const list = $('studentList');
+  list.innerHTML = '';
+  if (isAdminUser) {
+    if (!students.length) {
+      const p = document.createElement('p');
+      p.className = 'empty';
+      p.textContent = 'Әзірге тіркелген студент жоқ.';
+      list.appendChild(p);
+    } else {
+      for (const s of students) {
+        const chip = document.createElement('div');
+        chip.className = 'chip';
+        const name = document.createElement('span');
+        name.textContent = s.name;
+        const x = document.createElement('button');
+        x.className = 'del';
+        x.textContent = '✕';
+        x.title = 'Өшіру';
+        x.setAttribute('aria-label', s.name + ' — өшіру');
+        x.addEventListener('click', () => removeStudent(s.id));
+        chip.appendChild(name);
+        chip.appendChild(x);
+        list.appendChild(chip);
+      }
+    }
+  } else {
+    const p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = students.length
+      ? 'Есімдер тізімі тек админге көрінеді.'
+      : 'Әзірге тіркелген студент жоқ.';
+    list.appendChild(p);
+  }
+
+  updatePickBtn();
+}
+
+function showPick(pick) {
+  const el = $('stageName');
+  if (!pick) {
+    $('stageLabel').textContent = 'Таңдалған жоқ';
+    el.textContent = '—';
+    el.className = 'stage-name';
+    return;
+  }
+  $('stageLabel').textContent = '🌟 Таңдалған студент';
+  el.textContent = pick.name;
+  el.className = 'stage-name gold';
+}
+
+/* ---------------- roulette ---------------- */
+
+function spin(pick) {
+  if (spinning) return;
+  spinning = true;
+  updatePickBtn();
+  $('stageLabel').textContent = '🎰 Танылуда...';
+
+  const total = 2800;
+  const start = performance.now();
+
+  function step() {
+    const elapsed = performance.now() - start;
+    if (elapsed >= total) { finish(); return; }
+    const prog = elapsed / total;
+    const name = students.length
+      ? students[Math.floor(Math.random() * students.length)].name
+      : '...';
+    const el = $('stageName');
+    el.textContent = name;
+    el.className = 'stage-name spin';
+    setTimeout(step, 45 + 430 * prog * prog);
+  }
+
+  function finish() {
+    spinning = false;
+    showPick(currentPick || pick);   // always show the latest pick
+    updatePickBtn();
+    render();
+    launchConfetti();
+  }
+
+  step();
+}
+
+/* ---------------- state ---------------- */
+
+function applyState(s) {
+  students = Array.isArray(s.students) ? s.students : [];
+  const newPick = s.pick || null;
+  const isNew = newPick && (!currentPick || newPick.pickedAt !== currentPick.pickedAt);
+  currentPick = newPick;
+  if (isNew && !spinning) {
+    render();
+    spin(currentPick);
+  } else {
+    if (!spinning) showPick(currentPick);
+    render();
+  }
+}
+
+/* ---------------- local (offline) mode ---------------- */
+
+function localLoad() {
+  try { students = JSON.parse(localStorage.getItem(LS_STUDENTS)) || []; }
+  catch (e) { students = []; }
+  try { currentPick = JSON.parse(localStorage.getItem(LS_PICK)); }
+  catch (e) { currentPick = null; }
+}
+
+function localSave() {
+  localStorage.setItem(LS_STUDENTS, JSON.stringify(students));
+  localStorage.setItem(LS_PICK, JSON.stringify(currentPick));
+}
+
+function localRegister(name) {
+  students.push({ id: Date.now() + Math.random(), name, createdAt: Date.now() });
+  localSave();
+  render();
+  showPick(currentPick);
+}
+
+function localPick() {
+  if (!students.length) return;
+  currentPick = {
+    name: students[Math.floor(Math.random() * students.length)].name,
+    pickedAt: Date.now()
+  };
+  localSave();
+  spin(currentPick);
+}
+
+function localRemove(id) {
+  students = students.filter((s) => s.id !== id);
+  localSave();
+  render();
+}
+
+function localReset() {
+  currentPick = null;
+  localSave();
+  showPick(null);
+}
+
+function localClear() {
+  students = [];
+  currentPick = null;
+  localSave();
+  render();
+  showPick(null);
+}
+
+function removeStudent(id) {
+  if (mode === 'local') localRemove(id);
+  else del('/api/students/' + id);
+}
+
+/* ---------------- real-time (server mode) ---------------- */
+
+function connect() {
+  const es = new EventSource('/api/events');
+  es.addEventListener('state', (e) => applyState(JSON.parse(e.data)));
+  es.addEventListener('pick', (e) => applyState({ students: students, pick: JSON.parse(e.data) }));
+  es.addEventListener('presence', (e) => {
+    $('onlineCount').textContent = JSON.parse(e.data).online;
+  });
+}
+
+setInterval(async () => {
+  if (mode !== 'server') return;
+  try {
+    const r = await apiFetch('/api/state');
+    if (r.ok) applyState(await r.json());
+  } catch (e) { /* ignore */ }
+}, 5000);
+
+/* ---------------- events ---------------- */
+
+$('regForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = $('nameInput').value.trim();
+  if (!name) return;
+  $('nameInput').value = '';
+  if (mode === 'local') {
+    localRegister(name);
+  } else {
+    await post('/api/students', { name });
+  }
+  $('nameInput').focus();
+});
+
+$('pickBtn').addEventListener('click', () => {
+  if (mode === 'local') localPick();
+  else post('/api/pick');
+});
+
+$('resetPick').addEventListener('click', () => {
+  if (mode === 'local') localReset();
+  else post('/api/reset-pick');
+});
+
+$('clearAll').addEventListener('click', async () => {
+  if (!students.length) return;
+  if (!confirm('Барлық тіркелген студенттерді өшіресіз бе?')) return;
+  if (mode === 'local') localClear();
+  else await post('/api/clear');
+});
+
+$('adminBtn').addEventListener('click', openModal);
+$('modalCancel').addEventListener('click', closeModal);
+$('modalLogin').addEventListener('click', () => login($('adminPassword').value));
+$('adminPassword').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') login($('adminPassword').value);
+});
+$('logoutBtn').addEventListener('click', logout);
+
+/* ---------------- confetti ---------------- */
+
+const canvas = $('confetti');
+const ctx = canvas.getContext('2d');
+let particles = [];
+let rafId = null;
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function drawStar(p) {
+  ctx.font = (p.r * 2.4) + 'px serif';
+  ctx.fillText('✦', -p.r, p.r * 0.7);
+}
+
+function launchConfetti() {
+  const colors = ['#ffd700', '#ffec8b', '#d4af37', '#fff6c9', '#f9a825'];
+  for (let i = 0; i < 160; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * canvas.height * 0.35,
+      r: 3.5 + Math.random() * 6,
+      c: colors[Math.floor(Math.random() * colors.length)],
+      vy: 2 + Math.random() * 3.5,
+      vx: -1.5 + Math.random() * 3,
+      rot: Math.random() * Math.PI,
+      vr: -0.12 + Math.random() * 0.24,
+      star: Math.random() < 0.3
+    });
+  }
+  if (!rafId) tickConfetti();
+}
+
+function tickConfetti() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles = particles.filter((p) => p.y < canvas.height + 40);
+  for (const p of particles) {
+    p.y += p.vy;
+    p.x += p.vx + Math.sin(p.y * 0.02);
+    p.rot += p.vr;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.fillStyle = p.c;
+    if (p.star) drawStar(p);
+    else ctx.fillRect(-p.r / 2, -p.r / 3, p.r, p.r * 0.66);
+    ctx.restore();
+  }
+  if (particles.length) {
+    rafId = requestAnimationFrame(tickConfetti);
+  } else {
+    rafId = null;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+}
+
+/* ---------------- init ---------------- */
+
+(async function init() {
+  try {
+    const r = await apiFetch('/api/state');
+    if (r.ok) {
+      mode = 'server';
+      applyState(await r.json());
+      connect();
+      if (adminToken) checkAdmin();
+      else setAdmin(false);
+      return;
+    }
+  } catch (e) { /* fall through to local mode */ }
+
+  // Static hosting / server offline → single-device localStorage mode
+  mode = 'local';
+  $('onlineWrap').classList.add('hidden');
+  $('regHint').textContent = 'Сервер қолжетімсіз — локалды режим: деректер тек осы құрылғыда сақталады.';
+  localLoad();
+  setAdmin(sessionStorage.getItem('localAdmin') === '1');
+  render();
+  showPick(currentPick);
+})();
+</script>
+</body>
+</html>

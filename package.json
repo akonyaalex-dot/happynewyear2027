@@ -1,0 +1,10 @@
+{
+  "name": "happynewyear2027",
+  "version": "1.0.0",
+  "description": "Жаңа жыл 2027 — студенттер рандомайзеры (онлайн гивхайп)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT"
+}
